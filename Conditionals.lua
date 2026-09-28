@@ -4293,6 +4293,69 @@ end
 
 function CleveRoids.ValidateUnitDebuff(unit, args)
     if not args or not UnitExists(unit) then return false end
+
+    -- =========================================================================
+    -- pfUI libdebuff compatibility fix
+    --
+    -- Some debuffs (e.g. Weakened Soul) are visible through:
+    --
+    --   pfUI.api.libdebuff:UnitDebuff()
+    --
+    -- but never appear in:
+    --
+    --   CleveRoids.libdebuff.objects[targetGUID]
+    --
+    -- This causes:
+    --
+    --   [debuff:Weakened_Soul]
+    --   [nodebuff:Weakened_Soul]
+    --
+    -- to fail.
+    --
+    -- Fallback to pfUI's live aura list before normal SCM tracking.
+    -- =========================================================================
+
+    if unit ~= "player"
+    and pfUI
+    and pfUI.api
+    and pfUI.api.libdebuff
+    and pfUI.api.libdebuff.UnitDebuff then
+
+        local searchName = type(args) == "table" and args.name or args
+
+        if searchName then
+            local normalizedSearch =
+                string.lower(
+                    string.gsub(
+                        CleveRoids.StripRank(searchName),
+                        "_",
+                        " "
+                    )
+                )
+
+            local idx = 1
+
+            while true do
+                local effect, rank, texture, stacks, dtype, duration, timeleft =
+                    pfUI.api.libdebuff:UnitDebuff(unit, idx)
+
+                if not effect then
+                    break
+                end
+
+                local normalizedEffect =
+                    string.lower(
+                        CleveRoids.StripRank(effect)
+                    )
+
+                if normalizedEffect == normalizedSearch then
+                    return true
+                end
+
+                idx = idx + 1
+            end
+        end
+    end
     if type(args) ~= "table" then
         args = { name = args }
     end
