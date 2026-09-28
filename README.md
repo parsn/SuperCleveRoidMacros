@@ -1,4 +1,5 @@
-# SuperCleveRoid Macros
+# SuperCleveRoid Macros COPY of [Torio's SCRM](https://github.com/jrc13245/SuperCleveRoidMacros)
+Only fixed a bug where Weakened Soul did not track as a debuff
 
 Enhanced macro addon for World of Warcraft 1.12.1 (Vanilla/Turtle WoW) with dynamic tooltips, conditional execution, and extended syntax.
 
