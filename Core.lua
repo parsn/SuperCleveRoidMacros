@@ -501,6 +501,9 @@ function CleveRoids.DisableAddon(reason)
             CleveRoids.Frame:SetScript("OnUpdate", nil)
         end
     end
+    if CleveRoids.UpdateFrame then
+        CleveRoids.UpdateFrame:SetScript("OnUpdate", nil)
+    end
 
     -- Neuter all slash commands
     if SlashCmdList then
@@ -5079,7 +5082,10 @@ CleveRoids.Frame:AddFontStrings(CleveRoids.Frame.costFontString, CleveRoids.Fram
 CleveRoids.Frame:AddFontStrings(CleveRoids.Frame:CreateFontString(), CleveRoids.Frame:CreateFontString())
 CleveRoids.Frame:AddFontStrings(CleveRoids.Frame.reagentFontString, CleveRoids.Frame:CreateFontString())
 
-CleveRoids.Frame:SetScript("OnUpdate", CleveRoids.OnUpdate)
+-- OnUpdate only fires on shown frames, and the GameTooltip above can be hidden
+-- (which stops initialization), so drive it from a dedicated plain frame.
+CleveRoids.UpdateFrame = CreateFrame("Frame")
+CleveRoids.UpdateFrame:SetScript("OnUpdate", CleveRoids.OnUpdate)
 CleveRoids.Frame:SetScript("OnEvent", function(...)
     CleveRoids.Frame[event](this,arg1,arg2,arg3,arg4,arg5,arg6,arg7,arg8,arg9,arg10)
 end)
